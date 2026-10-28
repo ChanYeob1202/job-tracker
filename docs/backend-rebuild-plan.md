@@ -110,6 +110,16 @@ users  1 ────────< many  jobs
 ```
 The owner column in `jobs` (the "name tag") is a **foreign key**: it holds the `id` of a row in `users`.
 
+**Every table has its own `id`.** In `jobs` there are two ids:
+- `id`: the job's own id, a **UUID** (long random string; can't be guessed like 101 → 102)
+- `user_id`: the owner, a foreign key pointing to `users.id`
+
+Seen in the old compiled code (`job-tracker-api/dist/routes/jobs.js`): the table is named **`"Jobs"`** (capital J, quoted), and every single-job query checks `WHERE id = $1 AND user_id = $2`, so you can only reach your own job. *Constraint: same DB, so keep the real table names.*
+
+**`users` columns (draft, user's list):** id · email · username · password · job title
+- **No jobs column in `users`.** A user's jobs are found by looking in `jobs` for rows whose owner = that user's id. One cell holds one value, so cramming 50 jobs into one box would make them hard to search, update or count.
+- *Note for the auth step:* never store the real password, only a scrambled version (a *hash*).
+
 ## Out of scope (for this rebuild / MVP)
 1. **Searching for job postings.** The app tracks jobs; it doesn't find them.
 2. **AI JD fit check** (paste a JD and get a fit score, gaps and tips). Not MVP: the main goal is job tracking first, and the app can grow from there.
@@ -120,3 +130,6 @@ A design doc in the repo, e.g. `docs/backend-design.md`, written by the user. Cl
 ## Verification
 - The user can explain every section out loud, interview-style.
 - The API contract matches the frontend's real `apiFetch` calls (check by grepping `job-tracker-web/src`).
+
+
+## introduction

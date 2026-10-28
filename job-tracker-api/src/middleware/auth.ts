@@ -7,7 +7,6 @@ and attach the decoded payload ({ userID, iat, exp }) to req.user.
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-
 export default function authMiddleWare(
   req: Request,
   res: Response,

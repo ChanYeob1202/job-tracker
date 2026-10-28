@@ -47,6 +47,19 @@
     - UX: 완전 숨김 vs 접기(헤더+개수 배지만 남김) — 접기가 overdue 존재를 잊지 않게 해줘서 더 안전.
   - 나중(스키마 필요): Snooze(`snoozed_until`; `last_followed_up_at`을 미래로 넣는 꼼수는 필드 의미 오염), Stop tracking(`follow_up_disabled`), 팔로업 히스토리(별도 테이블).
 
+- `[raw]` **Job type(Full-time / Part-time) + 급여 단위(Hourly / Salary)** (2026-10-24) — JobForm에 고용 형태 선택 + 급여가 시급인지 연봉인지 구분.
+  - 현재: `salary`는 자유 텍스트 `string` 하나(`types/job.ts`, `JobForm`, `JobTable` 인라인 편집) → "$25"가 시급인지 연봉인지 알 수 없음, 정렬/비교 불가.
+  - 후보 스키마: `job_type` (`full_time` | `part_time` [+ `contract`/`internship`?]), `pay_type` (`hourly` | `yearly`), `pay_amount NUMERIC` — 전부 nullable 마이그레이션.
+  - 연결: POST 허용 필드 + `UPDATABLE_FIELDS`, `types/job.ts`, `JobForm` 입력(segmented toggle/select), `JobTable` 표시(예: `$25/hr`, `$80k/yr`, job type 배지).
+  - 결정 포인트: ① 기존 `salary` 문자열 유지 vs 숫자 컬럼으로 이전(기존 데이터 마이그레이션 방법) ② 값 제한을 Postgres `CHECK`/enum vs 앱 레벨 검증(Zod 도입 계기 가능) ③ part-time 선택 시 hourly를 기본값으로 연동할지 ④ 범위(min/max) 지원 여부.
+
+- `[raw]` **Interview 리마인더 (interview date + 대시보드 섹션)** (2026-10-25) — status가 `interview`면 면접 날짜를 저장하고 대시보드에서 리마인드.
+  - 문제: 현재 interview job도 Follow-up 큐의 14일 타이머(`followUp.ts`, `FollowUp.tsx`의 eligible 필터는 rejected/offer만 제외)를 그대로 탐 → 면접 3일 남았는데 "Still waiting? · no update in 15 days" 같은 엉뚱한 문구 가능.
+  - 흐름 후보: ① `JobForm`에서 status=interview일 때만 날짜/시간 입력 노출 ② 대시보드에 **Upcoming interviews** 섹션(Follow-up 위, 가까운 순, "Tomorrow · 2:00 PM"/"in 3 days") ③ 미래 interview 날짜가 있으면 Follow-up 큐에서 제외 → 날짜 지나면 "How did it go? / thank-you 보내기"로 큐 복귀 ④ interview인데 날짜 없으면 "Add interview date" 유도.
+  - 구현 메모: 큐처럼 `rows`에서 파생(derived state) — 새 state/엔드포인트 불필요, 기존 GET/POST/PATCH(`UPDATABLE_FIELDS`)에 필드만 추가. 시간이 중요하므로 `DATE` 말고 `TIMESTAMPTZ`(UTC 저장, 브라우저에서 로컬 변환).
+  - 결정 포인트(미정): **`interview_at` 단일 컬럼**(MVP, 잡당 면접 1개) vs **별도 `interviews` 테이블**(`job_id`, `round`, `scheduled_at`, `notes` — phone/technical/onsite 다회차 + 준비 메모). 위 contact 컬럼 vs 테이블과 같은 트레이드오프.
+  - 확장: 면접 전날 이메일/브라우저 알림(cron), 캘린더(.ics) 내보내기.
+
 - `[raw]` **Follow-up 알림 시점 커스터마이즈** (2026-10-05) — 마감 며칠 전부터 큐에 띄울지 유저가 직접 설정.
   - 현재: `followUp.ts`의 `FOLLOW_UP_NOTICE_DAYS = 5` 고정(due 5일 전부터 큐에 노출). 큐 필터와 안내 문구가 이 상수를 같이 씀.
   - 저장 위치: `users`에 컬럼(`follow_up_notice_days INT DEFAULT 5`) vs 별도 `user_settings` 테이블. UI는 Settings 페이지.
