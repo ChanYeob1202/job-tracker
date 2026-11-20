@@ -104,7 +104,7 @@ authRouter.post("/login", async (req, res) => {
           jobTitle: loggedInUser.job_title,
         };
 
-        const accessToken = jwt.sign(payload, JWT_SECRET, { expiresIn: "10s" });
+        const accessToken = jwt.sign(payload, JWT_SECRET, { expiresIn: "1d" });
         const refreshToken = jwt.sign(payload, REFRESH_SECRET, {
           expiresIn: "7d",
         });
@@ -128,8 +128,7 @@ authRouter.post("/login", async (req, res) => {
         res.cookie("accessToken", accessToken, {
           httpOnly: true,
           sameSite: "none",
-          // maxAge: 15 * 60 * 1000,
-          maxAge: 10 * 1000,
+          maxAge: 15 * 60 * 1000,
           secure: true,
         });
 
@@ -187,7 +186,7 @@ authRouter.post("/refresh", async (req, res) => {
         if (result.rows.length > 0) {
           if (JWT_SECRET && REFRESH_SECRET) {
             const newAccessToken = jwt.sign(newPayload, JWT_SECRET, {
-              expiresIn: "10s",
+              expiresIn: "1d",
             });
             const newRefreshToken = jwt.sign(newPayload, REFRESH_SECRET, {
               expiresIn: "7d",
