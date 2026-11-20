@@ -21,10 +21,9 @@ async function tryRefresh(): Promise<boolean> {
       credentials: "include",
     });
 
-    if (!res.ok) return false;
-    const data = await res.json().catch(() => null);
-    if (!data?.accessToken) return false;
+    if(!res.ok)return false;
     return true;
+
   } catch {
     return false;
   }
