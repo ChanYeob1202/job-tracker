@@ -2,32 +2,38 @@ import { type Request, type Response, type NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const token = req.cookies.token;
+  const accessToken = req.cookies.accessToken;
 
-  if (!token) {
+
+  if (!accessToken) {
     return res.status(401).json({ error: "User not found" });
   }
+  
   let payload;
 
   try {
-    // only the risky token work is guarded 
     const secretKey = process.env.JWT_SECRET;
     if (!secretKey)
-      return res
-        .status(500)
-        .json({
-          error: "Something happend on our end, please try again later",
-        });
+      return res.status(500).json({
+        error: "Something happend on our end, please try again later",
+      });
 
-        payload = jwt.verify(token,secretKey);
+    payload = jwt.verify(accessToken, secretKey);
 
     if (payload && typeof payload === "object") {
-        req.user = payload;
-        req.user.token = token;
-        req.user.userId = payload.sub
-      } else return res.status(401).json({ error: "Invalid data format" });
-    } catch (error) {
-      return res.status(401).json({ error: "Invalid Request" });
+      req.user = payload;
+      req.user.accessToken = accessToken;
+      req.user.userId = payload.sub;
+    } else return res.status(401).json({ error: "Invalid data format" });
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      if (error.name === "TokenExpiredError" || error.name === "JWTExpired") {
+   
+        return res.status(401).json({ message: "Token not found" });
+      }
     }
-    next();
+    return res.status(404).json({ error: "Invalid Request" });
   }
+  next();
+}
+

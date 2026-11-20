@@ -25,3 +25,5 @@ app.get("/health", async (req, res) => {
 });
 
 app.use("/auth", authRouter);
+
+

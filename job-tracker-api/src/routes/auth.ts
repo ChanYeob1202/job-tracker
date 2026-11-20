@@ -1,11 +1,15 @@
 import { Router } from "express";
 import * as z from "zod";
 import jwt from "jsonwebtoken";
+import crpyto from "crypto";
 import bcrypt from "bcryptjs";
 import { pool } from "../db/pool.js";
 import { requireAuth } from "../middleware/auth.js";
 
 export const authRouter: Router = Router();
+
+const JWT_SECRET = process.env.JWT_SECRET;
+const REFRESH_SECRET = process.env.REFRESH_TOKEN_SECRET;
 
 // ── Zod schemas ─────────────────────────────────────────────
 // Defined once, outside the route, so it isn't rebuilt on every request.
@@ -21,6 +25,10 @@ const signInZodSchema = z.object({
   email: z.email({ message: "Invalid email address" }),
   password: z.string().min(8, { message: "Password should be longer than 8" }),
 });
+
+const hashToken = (token: string) => {
+  return crpyto.createHash(`sha256`).update(token).digest("hex");
+};
 
 // ── Public routes ───────────────────────────────────────────
 // Order follows the user's lifecycle: register → login → refresh → logout
@@ -62,9 +70,7 @@ authRouter.post("/register", async (req, res) => {
 });
 
 authRouter.post("/login", async (req, res) => {
-  // 1. Check the body. safeParse never throws: it returns { success, data } or { success, error }.
   const parsed = signInZodSchema.safeParse(req.body);
-  // when failed -> { success: false, error: [Getter/Setter] }
   if (!parsed.success) {
     return res.status(400).json({ error: parsed.error.issues[0]?.message });
   }
@@ -82,10 +88,9 @@ authRouter.post("/login", async (req, res) => {
         password,
         loggedInUser.password_hash,
       );
-      if (validUser) {
-        const JWT_SECRET = process.env.JWT_SECRET;
 
-        if (!JWT_SECRET) {
+      if (validUser) {
+        if (!JWT_SECRET || !REFRESH_SECRET) {
           console.error("JWT_SECRET is not set");
           return res.status(500).json({
             error: "Something went wrong on our end. Please try again ",
@@ -99,18 +104,43 @@ authRouter.post("/login", async (req, res) => {
           jobTitle: loggedInUser.job_title,
         };
 
-        const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "15m" });
+        const accessToken = jwt.sign(payload, JWT_SECRET, { expiresIn: "10s" });
+        const refreshToken = jwt.sign(payload, REFRESH_SECRET, {
+          expiresIn: "7d",
+        });
+
+        const hashedToken = hashToken(refreshToken);
+        const result = await pool.query(
+          `UPDATE users
+              SET refresh_token_hash = $1
+              WHERE id = $2`,
+          [hashedToken, payload.sub],
+        );
+
+        if (result.rowCount === 0) {
+          // TODO: reject log in -> access token prob saved so clear token
+          return res
+            .status(500)
+            .json({ error: "there was an error singing in" });
+        }
+
         const { sub, email, userName, jobTitle } = payload;
-        return res
-          .cookie("token", token, {
-            httpOnly: true,
-            sameSite: "none",
-            maxAge: 15 * 60 * 1000,
-            secure: true,
-          })
-          .json({
-            user: { sub, email, userName, jobTitle },
-          });
+        res.cookie("accessToken", accessToken, {
+          httpOnly: true,
+          sameSite: "none",
+          // maxAge: 15 * 60 * 1000,
+          maxAge: 10 * 1000,
+          secure: true,
+        });
+
+        res.cookie("refreshToken", refreshToken, {
+          httpOnly: true,
+          sameSite: "none",
+          maxAge: 7 * 24 * 60 * 60 * 1000,
+          secure: true,
+        });
+
+        return res.json({ user: { sub, email, userName, jobTitle } });
       } else {
         return res
           .status(401)
@@ -131,13 +161,83 @@ authRouter.post("/login", async (req, res) => {
 
 // TODO (task 6): POST /refresh
 
+authRouter.post("/refresh", async (req, res) => {
+  const refreshToken = req.cookies.refreshToken;
+
+  if (!refreshToken) {
+    return res.status(404).json({ error: "Token Not Found" });
+  }
+
+  try {
+    const refreshSecret = process.env.REFRESH_TOKEN_SECRET;
+    // Verify refreshToken signature & database hash, then issue a new accessToken cookie
+
+    if (refreshSecret && typeof refreshSecret === "string") {
+      const payload = jwt.verify(refreshToken, refreshSecret);
+      if (payload && typeof payload === "object") {
+        const { sub, email, userName, jobTitle } = payload;
+        // Matching refresh token with hashed refreshtoken with foreign key.
+        const result = await pool.query(
+          `SELECT id FROM users WHERE id = $1 AND refresh_token_hash = $2`,
+          [sub, hashToken(refreshToken)],
+        );
+
+        const newPayload = {sub, email, userName, jobTitle};
+
+        if (result.rows.length > 0) {
+          if (JWT_SECRET && REFRESH_SECRET) {
+            const newAccessToken = jwt.sign(newPayload, JWT_SECRET, {
+              expiresIn: "10s",
+            });
+            const newRefreshToken = jwt.sign(newPayload, REFRESH_SECRET, {
+              expiresIn: "7d",
+            });
+
+            const result = await pool.query(
+              `UPDATE users SET refresh_token_hash = $1 WHERE id = $2`,
+              [hashToken(newRefreshToken), sub],
+            );
+
+            if (result.rowCount === 0) {
+              return res.status(500).json({ error: "couldn't overwrite refresh token"
+              });
+            }
+
+            res.cookie("accessToken", newAccessToken, {
+              httpOnly: true,
+              sameSite: "none",
+              // maxAge: 15 * 60 * 1000,
+              maxAge: 10 * 1000,
+              secure: true,
+
+            });
+
+            res.cookie("refreshToken", newRefreshToken, {
+              httpOnly: true,
+              sameSite: "none",
+              maxAge: 7 * 24 * 60 * 60 * 1000,
+              secure: true,
+            });
+            return res.json({ user: { sub, email, userName, jobTitle } });
+          }
+        } else {
+          return res.status(404).json({ error: "User matching with refreshtoken not found"})
+        }
+      }
+    } else {
+      // when user not found
+      return res.status(404).json({ error: "User not found" });
+    }
+  } catch (error) {
+    return res.status(500).json({ error: "Server wasn't able to issue access token"});
+  }
+});
 
 // TODO (task 6): POST /logout
 
 // ── Signed-in routes (requireAuth) ──────────────────────────
 
 authRouter.get("/me", requireAuth, async (req, res) => {
-
   const userId = req?.user?.userId;
   if (!userId) {
     return res.status(401).json({ error: "Invalid Authorization" });
@@ -154,10 +254,10 @@ authRouter.get("/me", requireAuth, async (req, res) => {
     }
 
     const row = result.rows[0];
-    const { id:sub, email, username: userName, job_title: jobTitle } = row;
+    const { id: sub, email, username: userName, job_title: jobTitle } = row;
     return res.status(200).json({ user: { sub, email, userName, jobTitle } });
   } catch (error: unknown) {
-    console.error("GET /me failed: ", error )
+    console.error("GET /me failed: ", error);
     return res
       .status(500)
       .json({ error: "Something happend on our end try agian later." });

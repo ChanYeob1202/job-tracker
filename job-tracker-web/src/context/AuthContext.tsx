@@ -38,15 +38,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<UserType | null>(null)
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
+    // requesting "auth/me"
     useEffect(() => {
         (async () => {
             try {
-                const res = await apiFetch("/auth/me")
+                const res = await apiFetch("/auth/me");
                 if (!res) {
                     return;
                 }
                 const data = await res.json();
                 if (data?.user) setUser(data.user);
+            }catch(error){
+                console.error(error)
             } finally {
                 setIsLoading(false);
             }
@@ -77,7 +80,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const login = async (email: string, password: string) => {
-        // TODO: even thouh token last only 15 min, storing access token in local storage is not safe. 
 
         const path = "/auth/login"
         const options = {
@@ -94,9 +96,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(userData.user);
             router.push("/");
         } catch (error) {
-            if (error instanceof Error) {
-                console.error("Sign in failed: ", error.message)
-            }
             throw error;
         } finally {
             setIsLoading(false);
@@ -142,3 +141,4 @@ export function useAuth() {
     }
     return context
 }
+
