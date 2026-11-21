@@ -2,13 +2,11 @@ import { type Request, type Response, type NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const accessToken = req.cookies.accessToken;
-
+  const accessToken =  req.cookies.accessToken;
 
   if (!accessToken) {
     return res.status(401).json({ error: "User not found" });
   }
-  
   let payload;
 
   try {

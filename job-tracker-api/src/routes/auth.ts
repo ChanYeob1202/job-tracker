@@ -128,7 +128,7 @@ authRouter.post("/login", async (req, res) => {
         res.cookie("accessToken", accessToken, {
           httpOnly: true,
           sameSite: "none",
-          maxAge: 15 * 60 * 1000,
+          maxAge: 24 * 60 * 60 * 1000,
           secure: true,
         });
 
@@ -158,8 +158,6 @@ authRouter.post("/login", async (req, res) => {
   }
 });
 
-// TODO (task 6): POST /refresh
-
 authRouter.post("/refresh", async (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 
@@ -181,7 +179,7 @@ authRouter.post("/refresh", async (req, res) => {
           [sub, hashToken(refreshToken)],
         );
 
-        const newPayload = {sub, email, userName, jobTitle};
+        const newPayload = { sub, email, userName, jobTitle };
 
         if (result.rows.length > 0) {
           if (JWT_SECRET && REFRESH_SECRET) {
@@ -198,17 +196,16 @@ authRouter.post("/refresh", async (req, res) => {
             );
 
             if (result.rowCount === 0) {
-              return res.status(500).json({ error: "couldn't overwrite refresh token"
-              });
+              return res
+                .status(500)
+                .json({ error: "couldn't overwrite refresh token" });
             }
 
             res.cookie("accessToken", newAccessToken, {
               httpOnly: true,
               sameSite: "none",
-              // maxAge: 15 * 60 * 1000,
-              maxAge: 10 * 1000,
+              maxAge: 15 * 60 * 1000,
               secure: true,
-
             });
 
             res.cookie("refreshToken", newRefreshToken, {
@@ -220,7 +217,9 @@ authRouter.post("/refresh", async (req, res) => {
             return res.json({ user: { sub, email, userName, jobTitle } });
           }
         } else {
-          return res.status(404).json({ error: "User matching with refreshtoken not found"})
+          return res
+            .status(404)
+            .json({ error: "User matching with refreshtoken not found" });
         }
       }
     } else {
@@ -228,11 +227,58 @@ authRouter.post("/refresh", async (req, res) => {
       return res.status(404).json({ error: "User not found" });
     }
   } catch (error) {
-    return res.status(500).json({ error: "Server wasn't able to issue access token"});
+    return res
+      .status(500)
+      .json({ error: "Server wasn't able to issue access token" });
   }
 });
 
 // TODO (task 6): POST /logout
+authRouter.post("/logout", requireAuth, async (req, res) => {
+  const refreshToken = req.cookies.refreshToken;
+
+  const userId = req?.user?.userId;
+
+  if (!refreshToken) {
+    return res.status(404).json({ error: "An Unauthroized request" });
+  }
+  if (!userId) {
+    return res.status(404).json({ error: "[/auth/logout]: userId not found" });
+  }
+  // removing a value from refresh_token_hash
+  const result = await pool.query(
+    `
+      UPDATE users
+      SET refresh_token_hash = null
+      WHERE id = $1
+      `,
+    [userId],
+  );
+
+  if (result.rowCount === 0) {
+    return res
+      .status(500)
+      .json({ error: "failed to set refreh_token_hash value as null" });
+  }
+
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    sameSite: "none",
+    secure: true,
+    path: "/",
+  });
+
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    sameSite: "none",
+    secure: true, 
+    path: "/",
+  });
+
+  return res
+    .status(200)
+    .json({ message: "successfully removed refreh token from data base & token" });
+});
 
 // ── Signed-in routes (requireAuth) ──────────────────────────
 
