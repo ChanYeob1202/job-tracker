@@ -393,9 +393,9 @@ Working rules (from the rebuild path): the user researches the official docs and
 - [x] 3. Migrations 006 + 007 on `dev` ( file first ); `schema.sql` updated
 - [x] 4. `POST /auth/register` + `POST /auth/login`
 - [x] 5. `middleware/auth.ts` + `GET /auth/me`
-- [ ] 6. `POST /auth/refresh` + `POST /auth/logout`
-- [ ] 7a. `GET /jobs`
-- [ ] 7b. `GET /jobs/:id`
+- [x] 6. `POST /auth/refresh` + `POST /auth/logout`
+- [x] 7a. `GET /jobs`
+- [x] 7b. `GET /jobs/:id`
 - [ ] 7c. `POST /jobs`
 - [ ] 7d. `PATCH /jobs/:id`
 - [ ] 7e. `DELETE /jobs/:id`
