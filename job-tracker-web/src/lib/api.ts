@@ -14,6 +14,10 @@ export const API_BASE =
   new access token was issued and persisted.
 */
 
+/* 
+  why? -> 
+*/
+
 async function tryRefresh(): Promise<boolean> {
   try {
     const res = await fetch(API_BASE + "/auth/refresh", {
@@ -52,14 +56,8 @@ export const apiFetch = async (
       const refreshed = await tryRefresh();
       if (refreshed) {
         return apiFetch(path, options, true);
-      }
-      // Refresh failed (refresh token also expired/revoked) → real logout.
-      else {
-        // TODO: implment api end point logout
-        // const response = await fetch(API_BASE + "")
-
-        
-
+      } else {
+        window.location.href = "/signin";
       }
       return undefined;
     }
