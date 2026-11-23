@@ -21,10 +21,12 @@ export default function Page() {
   }
 
 
+
   if (authLoading) return <Spinner size="lg" label="loading" />
 
   if (!user) return <LandingPage />
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
 
   return (
     <div className="">
