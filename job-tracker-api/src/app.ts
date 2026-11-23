@@ -3,6 +3,7 @@ import cors from 'cors';
 import "dotenv/config";
 import { pool } from "./db/pool.js";
 import { authRouter } from "./routes/auth.js";
+import { jobRouter } from "./routes/jobs.js";
 import cookieParser from "cookie-parser";
 
 export const app: Express = express();
@@ -25,5 +26,6 @@ app.get("/health", async (req, res) => {
 });
 
 app.use("/auth", authRouter);
+app.use("/jobs", jobRouter)
 
 
