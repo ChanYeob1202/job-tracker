@@ -18,3 +18,24 @@ jobRouter.get("/", requireAuth,  async (req, res) => {
 
     return res.status(200).json({rows});
 });
+
+
+jobRouter.get("/:id", requireAuth, async (req,res) => {
+    const postId = req.params.id;
+
+    if(!postId){
+        return res.status(404).json({ error: "job not found"});
+    }
+
+    const result = await pool.query(`
+        SELECT * FROM "Jobs" WHERE id = $1;
+        `, [postId]);
+
+    if(result.rowCount === 0){
+        return res.status(404).json({ error: "job not found"});
+    }
+
+    const row = result.rows[0]
+
+    return res.status(200).json(row)
+})

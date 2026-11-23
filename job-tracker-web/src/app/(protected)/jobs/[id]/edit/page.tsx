@@ -28,7 +28,7 @@ function Page({ params }: Props) {
     apiFetch(`/jobs/${id}`, { method: "GET" })
       .then((res) => res?.json())
       .then((data) => {
-        if (data?.row) setJob(data.row);
+        if (data) setJob(data);
       });
   }, [id]);
 
