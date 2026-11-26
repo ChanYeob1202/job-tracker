@@ -153,7 +153,7 @@ function JobTable({ rows, jobLoadingStatus, setEditorJob, updateField }: JobTabl
               </td>
             </tr>
           ) : (
-            rows.map((row: Job) => {
+            rows.map((row: Job) => { 
               const theme = statusTheme(row.status);
               const muted = row.status === "rejected" || row.status === "no respond";
               return (

@@ -16,8 +16,8 @@ const corsOptions = {
 }
 // setting CORS in app.ts where setting apps, and listeing all the requests here. index only decalre the port.
 
-app.use(express.json())
-app.use(cookieParser())
+app.use(express.json());
+app.use(cookieParser());
 app.use(cors(corsOptions));
 
 app.get("/health", async (req, res) => {

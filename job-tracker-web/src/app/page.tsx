@@ -15,11 +15,11 @@ export default function Page() {
   const [editorJob, setEditorJob] = useState<Job | "new" | null>(null);
 
   // called after a save: close the panel, then re-fetch so the new job appears
+
   const handleSaved = () => {
     setEditorJob(null);
     loadJobs();
   }
-
 
 
   if (authLoading) return <Spinner size="lg" label="loading" />

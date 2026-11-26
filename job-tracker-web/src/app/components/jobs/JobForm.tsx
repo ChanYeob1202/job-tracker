@@ -7,7 +7,7 @@ type FormType = {
   statusOptions: readonly JobStatus[];
   initialJob?: Job;
   onSuccess: () => void;
-  onCancel: () => void; 
+  onCancel: () => void;
 };
 
 const labelClass = "text-xs font-medium text-gray-600";
@@ -79,51 +79,51 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
   );
   const [website, setWebsite] = useState(initialJob?.website ?? "");
   const [salary, setSalary] = useState(initialJob?.salary ?? "");
-  const [ isSubmitting, setIsSubmitting ] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [location, setLocation] = useState(initialJob?.location ?? "");
   const [notes, setNotes] = useState(initialJob?.notes ?? "");
 
-/* 
-  TODO: 
-    1. add isSubmitting status => inactive submit button. also can retype input when submitting
-    2. res.ok === false don't do anything, catch only catches console.error (silent failure)
-
-*/
+  /* 
+    TODO: 
+      1. add isSubmitting status => inactive submit button. also can retype input when submitting
+      2. res.ok === false don't do anything, catch only catches console.error (silent failure)
+  
+  */
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (company.trim() === "" || role.trim() === "") {
-          alert("Please fill in both the company and role fields.");
-          return;
-        }
+    e.preventDefault();
+    if (company.trim() === "" || role.trim() === "") {
+      alert("Please fill in both the company and role fields.");
+      return;
+    }
 
-        try {
-          setIsSubmitting(true);
-          const url = initialJob ? `/jobs/${initialJob.id}` : `/jobs`;
-          const res = await apiFetch(url, {
-            method: initialJob ? "PATCH" : "POST",
-            body: JSON.stringify({
-              company,
-              role,
-              status,
-              source,
-              applied_at: appliedAt,
-              website,
-              salary,
-              location,
-              notes,
-            })
-          });
-          if (res?.ok) {
-            onSuccess();
-          }
-        } catch (err) {
-          console.error(err);
-        } finally{
-          setIsSubmitting(false);
-        }
+    try {
+      setIsSubmitting(true);
+      const url = initialJob ? `/jobs/${initialJob.id}` : `/jobs`;
+      const res = await apiFetch(url, {
+        method: initialJob ? "PATCH" : "POST",
+        body: JSON.stringify({
+          company,
+          role,
+          status,
+          source,
+          applied_at: appliedAt,
+          website,
+          salary,
+          location,
+          notes,
+        })
+      });
+      if (res?.ok) {
+        onSuccess();
       }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
-   
+
   return (
     <form
       className="mx-auto mt-4 flex w-full max-w-2xl flex-col gap-6 px-2 sm:px-4"
@@ -149,9 +149,8 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setStatus(s)}
-                className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition hover:cursor-pointer ${
-                  active ? STATUS_ACTIVE[s] ?? STATUS_ACTIVE_FALLBACK : "text-gray-500 ring-1 ring-gray-200 hover:bg-gray-50"
-                }`}
+                className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition hover:cursor-pointer ${active ? STATUS_ACTIVE[s] ?? STATUS_ACTIVE_FALLBACK : "text-gray-500 ring-1 ring-gray-200 hover:bg-gray-50"
+                  }`}
               >
                 {s}
               </button>
