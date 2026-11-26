@@ -1,21 +1,24 @@
-"use client"
+"use client";
 
 type DeleteButtonProps = {
-  jobId: string; 
-  onDelete?: () => void;
+  onClick: () => void;
+  disabled?: boolean;
+  // Button text. Defaults to "Delete"; pass e.g. "Deleting…" while a request runs.
+  children?: React.ReactNode;
 };
 
- 
-function DeleteButton({ jobId, onDelete }: DeleteButtonProps) {
-
+// Reusable "danger" button. It knows nothing about jobs or APIs —
+// the parent decides what clicking it actually does.
+function DeleteButton({ onClick, disabled, children = "Delete" }: DeleteButtonProps) {
   return (
-  
-      <button
-        onClick={onDelete}
-        className="px-2 bg-red-500 rounded-xl text-white cursor-pointer font-semibold"
-      >
-        delete
-      </button>
+    <button
+      type="button" // inside a <form>, a button without a type defaults to "submit"
+      onClick={onClick}
+      disabled={disabled}
+      className="rounded-lg px-4 py-2 text-sm font-medium text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-50 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {children}
+    </button>
   );
 }
 

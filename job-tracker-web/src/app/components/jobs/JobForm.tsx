@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Job, JobStatus } from "@/types/job";
 import { apiFetch } from "@/lib/api";
+import DeleteButton from "@/app/components/ui/DeleteButton";
 
 type FormType = {
   statusOptions: readonly JobStatus[];
@@ -123,6 +124,15 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
     }
   }
 
+  // TODO(you): write the delete logic.
+  //   1. confirm with the user first (window.confirm) — deleting can't be undone
+  //   2. setIsSubmitting(true) so every button + field locks
+  //   3. apiFetch(`/jobs/${initialJob.id}`, { method: "DELETE" })
+  //   4. if res?.ok → onSuccess()   (closes the panel / refreshes the list)
+  //   5. finally → setIsSubmitting(false)
+  const handleDelete = async () => {
+    if (!initialJob) return;
+  };
 
   return (
     <form
@@ -245,6 +255,9 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
         >
           Cancel
         </button>
+        {initialJob && (
+          <DeleteButton onClick={handleDelete} disabled={isSubmitting} />
+        )}
         <button
           type="submit"
           disabled={isSubmitting}
