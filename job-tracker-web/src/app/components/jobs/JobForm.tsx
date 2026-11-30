@@ -132,6 +132,23 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
   //   5. finally → setIsSubmitting(false)
   const handleDelete = async () => {
     if (!initialJob) return;
+
+    try {
+      setIsSubmitting(true);
+      const url = `/jobs/delete/${initialJob.id}`
+      const res = await apiFetch (url, {
+        method: "DELETE",
+      });
+      if(res?.ok){
+        onSuccess();
+      }
+    } catch (err){
+      if(err instanceof Error){
+        console.error(err.message);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

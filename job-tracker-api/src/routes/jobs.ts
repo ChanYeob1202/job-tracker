@@ -92,3 +92,25 @@ jobRouter.patch(`/:id`, requireAuth, async (req, res) => {
 });
 
 
+
+jobRouter.delete("/delete/:id", requireAuth, async (req, res) => {
+    const rowId = req.params.id;
+    const userId = req?.user?.sub;
+
+
+  if (!rowId) {
+    return res.status(404).json({ error: "job not found" });
+  }
+
+  const result = await pool.query(`
+    DELETE from "Jobs"
+    WHERE id = $1 AND user_id = $2
+    RETURNING *;
+    `, [rowId, userId]);
+
+  if (result.rowCount === 0) {
+    return res.status(404).json({ error: "job not found" });
+  }
+
+  return res.status(200).json({ row: result.rows[0] });
+});
