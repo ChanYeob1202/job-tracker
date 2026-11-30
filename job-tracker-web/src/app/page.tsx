@@ -4,7 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import JobsBoard from "./components/jobs/JobsBoard";
 import type { Job } from "@/types/job";
 import { useAuth } from "@/context/AuthContext";
-import { useJobs }  from "@/hooks/useJobs";
+import { useJobs } from "@/hooks/useJobs";
 import Spinner from "./components/ui/Spinner";
 import LandingPage from "./components/landing/LandingPage";
 import JobEditPanel from "./components/jobs/JobEditPanel";
@@ -15,12 +15,10 @@ export default function Page() {
   const [editorJob, setEditorJob] = useState<Job | "new" | null>(null);
 
   // called after a save: close the panel, then re-fetch so the new job appears
-
   const handleSaved = () => {
     setEditorJob(null);
     loadJobs();
   }
-
 
   if (authLoading) return <Spinner size="lg" label="loading" />
 
@@ -55,7 +53,7 @@ export default function Page() {
           </AnimatePresence>
           <JobsBoard
             initialRows={rows ?? []}
-            updateField = { updateField }
+            updateField={updateField}
             jobLoadingStatus={isLoadingJobs}
             editorJob={editorJob}
             setEditorJob={setEditorJob}

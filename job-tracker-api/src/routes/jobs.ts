@@ -44,9 +44,6 @@ jobRouter.get("/:id", requireAuth, async (req, res) => {
 });
 
 jobRouter.patch(`/:id`, requireAuth, async (req, res) => {
-  /* 
-        table cell & edit form sends the request to this end point, so it should be able to handle multiple changed req.bodies
-*/
 
   const postId = req.params.id;
   const userId = req?.user?.sub;
@@ -67,12 +64,8 @@ jobRouter.patch(`/:id`, requireAuth, async (req, res) => {
       return `${key} = $${index + 1}`;
     })
     .join(`, `);
-  // [comapny = $1, status = $2]
 
   const values = [...Object.values(updates), postId, userId];
-  // [Oddball, applied, 7deaefefqef, 7deafefeqef];
-
-//   WHERE id = $${keys.length + 1} => It points to a position in the values array
   const query = (`
         UPDATE "Jobs"
         SET ${setClause}

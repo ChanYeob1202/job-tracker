@@ -85,11 +85,10 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
   const [notes, setNotes] = useState(initialJob?.notes ?? "");
 
   /* 
-    TODO: 
-      1. add isSubmitting status => inactive submit button. also can retype input when submitting
+      1.  isSubmitting status => inactive submit button. also can retype input when submitting
       2. res.ok === false don't do anything, catch only catches console.error (silent failure)
-  
   */
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (company.trim() === "" || role.trim() === "") {
@@ -124,7 +123,7 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
     }
   }
 
-  // TODO(you): write the delete logic.
+  //  write the delete logic.
   //   1. confirm with the user first (window.confirm) — deleting can't be undone
   //   2. setIsSubmitting(true) so every button + field locks
   //   3. apiFetch(`/jobs/${initialJob.id}`, { method: "DELETE" })
