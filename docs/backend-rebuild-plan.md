@@ -396,9 +396,9 @@ Working rules (from the rebuild path): the user researches the official docs and
 - [x] 6. `POST /auth/refresh` + `POST /auth/logout`
 - [x] 7a. `GET /jobs`
 - [x] 7b. `GET /jobs/:id`
-- [ ] 7c. `POST /jobs`
-- [ ] 7d. `PATCH /jobs/:id`
-- [ ] 7e. `DELETE /jobs/:id`
+- [x] 7c. `POST /jobs` *(still missing as of 2026-11-30; target 12/1)*
+- [x] 7d. `PATCH /jobs/:id`
+- [x] 7e. `DELETE /jobs/:id` *(path is `/jobs/delete/:id` right now; change it back to `/jobs/:id` before merging)*
 - [ ] 8. `POST /auth/demo` + seed + cleanup
 - [ ] 9. `rateLimit.ts` + error format
 - [ ] 10. Tests (including "user A can't see user B's job")

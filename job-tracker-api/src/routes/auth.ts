@@ -233,7 +233,6 @@ authRouter.post("/refresh", async (req, res) => {
   }
 });
 
-// TODO (task 6): POST /logout
 authRouter.post("/logout", requireAuth, async (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 

@@ -1,28 +1,22 @@
-import { describe, test, expect } from "vitest";
-import { getTokenExp } from "./auth";
+import { describe, test, expect } from "vitest";   // 채점 선생님(Vitest)의 도구 3개 가져오기
+import 
 
-// A JWT is three base64 parts joined by dots: header.payload.signature
-// getTokenExp only reads the middle (payload) part, so we fake a token by
-// base64-encoding a payload object and wrapping it with dummy header/signature.
+/* 
+① 들여보내야 할 사람을 들여보내는가? (Happy path)
+② 막아야 할 사람을 막는가? ⭐ 이쪽이 더 중요해요
 
-function makeToken(payload: object): string {
-  const fakePayload = btoa(JSON.stringify(payload));
-  return `header.${fakePayload}.signature`;
-}
+test case
+1. no token -> 401 
+2. fake/borken -> 401
+3. expired token -> 401 
 
-describe("getTokenExp", () => {
-  test("returns the exp claim converted to milliseconds", () => {
-    // exp is in seconds (1000), so we expect milliseconds (1000 * 1000)
-    const token = makeToken({ exp: 1000 });
-    expect(getTokenExp(token)).toBe(1_000_000);
-  });
-});
+describe -> folder (a label for a group)
+test -> one test (the actual check)
+vitest -> the teacher who opens every folder and grades every test
 
-describe("getTokenExp", () => {
-  test ("returns the exp claim to null", () => {
-    const token = "aefaefeasfaeesfesfeasf"
-    expect(getTokenExp(token)).toBe(null)
-  })
-});
+*/
 
-
+// test 1 no cookie
+describe("returns 401 when there is no cookie", async() => {
+    const res = await request(app).get
+})
