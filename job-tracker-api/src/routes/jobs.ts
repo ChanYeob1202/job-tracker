@@ -21,6 +21,7 @@ jobRouter.get("/", requireAuth, async (req, res) => {
 });
 
 jobRouter.get("/:id", requireAuth, async (req, res) => {
+  const userId = req?.user?.sub;
   const postId = req.params.id;
 
   if (!postId) {
@@ -29,11 +30,11 @@ jobRouter.get("/:id", requireAuth, async (req, res) => {
 
   const result = await pool.query(
     `
-        SELECT * FROM "Jobs" WHERE id = $1;
-        `,
-    [postId],
+  SELECT * FROM "Jobs"
+  WHERE id = $1 AND user_id = $2;
+  `,
+    [postId, userId],
   );
-
   if (result.rowCount === 0) {
     return res.status(404).json({ error: "job not found" });
   }
@@ -42,21 +43,30 @@ jobRouter.get("/:id", requireAuth, async (req, res) => {
   return res.status(200).json(row);
 });
 
-// create a row 
-jobRouter.post("/", requireAuth, async(req,res) => {
-    const userId = req?.user?.sub;
-    const uploads = req.body;
-    // TODO: check if status needed to be handled here ( default value = "applied") but what if front end sends other status
-    const { company, role, source, applied_at, location, salary, website, notes } = uploads;
-    console.log("applied_at", JSON.stringify(applied_at));
+// create a row
+jobRouter.post("/", requireAuth, async (req, res) => {
+  const userId = req?.user?.sub;
+  const uploads = req.body;
+  // TODO: check if status needed to be handled here ( default value = "applied") but what if front end sends other status
+  const {
+    company,
+    role,
+    source,
+    applied_at,
+    location,
+    salary,
+    website,
+    notes,
+  } = uploads;
+  console.log("applied_at", JSON.stringify(applied_at));
 
-    if(!uploads?.company?.trim() || !uploads?.role?.trim()){
-        return res.status(400).json({error: "Company are required"});
-    }
-    // null = role, notes, salary, website, location
+  if (!uploads?.company?.trim() || !uploads?.role?.trim()) {
+    return res.status(400).json({ error: "Company are required" });
+  }
+  // null = role, notes, salary, website, location
 
-    try {
-      const query = `
+  try {
+    const query = `
         INSERT INTO "Jobs" (
         company, role, source, applied_at, location, salary, website, notes, user_id
         ) 
@@ -64,29 +74,30 @@ jobRouter.post("/", requireAuth, async(req,res) => {
         RETURNING *;
       `;
 
-      const values = [
-        company, 
-        role,
-        source ?? null,
-        applied_at ||  null,
-        location ?? null,
-        salary ?? null,
-        website ?? null, 
-        notes ?? null,
-        userId
-      ]
+    const values = [
+      company,
+      role,
+      source ?? null,
+      applied_at || null,
+      location ?? null,
+      salary ?? null,
+      website ?? null,
+      notes ?? null,
+      userId,
+    ];
 
-      const result = await pool.query(query, values);
+    const result = await pool.query(query, values);
 
-      if(result.rowCount === 0){
-        res.status(400).json({ error: "Bad Request, wasn't able to store data"});
-      }
-
-      return res.status(200).json({ message: "Created an application successfully"})
-
-    } catch (error){
-      res.status(500).json({ error: error});
+    if (result.rowCount === 0) {
+      res.status(400).json({ error: "Bad Request, wasn't able to store data" });
     }
+
+    return res
+      .status(200)
+      .json({ message: "Created an application successfully" });
+  } catch (error) {
+    res.status(500).json({ error: error });
+  }
 });
 
 jobRouter.patch(`/:id`, requireAuth, async (req, res) => {
