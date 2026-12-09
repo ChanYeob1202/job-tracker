@@ -394,11 +394,11 @@ Working rules (from the rebuild path): the user researches the official docs and
 - [x] 4. `POST /auth/register` + `POST /auth/login`
 - [x] 5. `middleware/auth.ts` + `GET /auth/me`
 - [x] 6. `POST /auth/refresh` + `POST /auth/logout`
-- [x] 7a. `GET /jobs`
-- [x] 7b. `GET /jobs/:id`
-- [x] 7c. `POST /jobs` *(still missing as of 2026-11-30; target 12/1)*
-- [x] 7d. `PATCH /jobs/:id`
-- [x] 7e. `DELETE /jobs/:id` *(path is `/jobs/delete/:id` right now; change it back to `/jobs/:id` before merging)*
+- [x] 7a. `GET /jobs` *(leftover: no `ORDER BY applied_at DESC`; 0 jobs returns 404 instead of an empty list)*
+- [x] 7b. `GET /jobs/:id` *(code sends `json(row)`, contract says `{ row }`; frontend reads `data`. Pick one and update the contract or the code)*
+- [ ] 7c. `POST /jobs` *(code exists as of 2026-12-09. Left: `201` + `{ row }` instead of `200` + message; `status` default `applied` + check it's one of the 4; blank `applied_at` → today; missing `return`s)*
+- [ ] 7d. `PATCH /jobs/:id` *(works, but left: allow-list for body keys (keys go into SQL text); set `status_changed_at` when status changes; try/catch)*
+- [ ] 7e. `DELETE /jobs/:id` *(works, but path is still `/jobs/delete/:id` in backend + frontend; change both back to `/jobs/:id`)*
 - [ ] 8. `POST /auth/demo` + seed + cleanup
 - [ ] 9. `rateLimit.ts` + error format
 - [ ] 10. Tests (including "user A can't see user B's job")
