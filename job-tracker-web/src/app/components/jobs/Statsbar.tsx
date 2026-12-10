@@ -11,6 +11,7 @@ type StatsbarProps = {
 type Stat = {
     label: string;
     value: string | number;
+    percent: number;
     icon: ReactNode;
     iconClass?: string;
 };
@@ -21,12 +22,14 @@ function Statsbar({ apps }: StatsbarProps) {
         const interviewing = apps.filter((a) => a.status.includes("interview")).length;
         const offers = apps.filter((a) => a.status === "offer").length;
         const rejected = apps.filter((a) => a.status === "rejected").length
+        // share of all applications; guard against dividing by 0 when there are no jobs yet
+        const pct = (count: number) => (total === 0 ? 0 : Math.round((count / total) * 100));
 
         return [
-            { icon: <LuFileText />, label: "Applied", value: total, iconClass: "bg-brand-50 text-brand-500" },
-            { icon: <LuMessageSquare />, label: "Interviewing", value: interviewing, iconClass: "bg-violet-50 text-violet-500" },
-            { icon: <LuPartyPopper />, label: "Offers", value: offers, iconClass: "bg-emerald-50 text-emerald-500" },
-           { icon: <LuCircleX />, label: "Rejected", value: rejected, iconClass: "bg-rose-50 text-rose-500" }
+            { icon: <LuFileText />, label: "Applied", value: total, percent: pct(total), iconClass: "bg-brand-50 text-brand-500" },
+            { icon: <LuMessageSquare />, label: "Interviewing", value: interviewing, percent: pct(interviewing), iconClass: "bg-violet-50 text-violet-500" },
+            { icon: <LuPartyPopper />, label: "Offers", value: offers, percent: pct(offers), iconClass: "bg-emerald-50 text-emerald-500" },
+           { icon: <LuCircleX />, label: "Rejected", value: rejected, percent: pct(rejected), iconClass: "bg-rose-50 text-rose-500" }
 
         ];
     }, [apps]);
@@ -43,8 +46,11 @@ function Statsbar({ apps }: StatsbarProps) {
                     </span>
                     <span className="flex flex-col">
                         <span className="text-xs text-gray-400">{stat.label}</span>
-                        <span className="text-2xl font-semibold tracking-tight text-gray-800">
-                            {stat.value}
+                        <span className="flex items-baseline gap-2">
+                            <span className="text-2xl font-semibold tracking-tight text-gray-800">
+                                {stat.value}
+                            </span>
+                            <span className="text-xs font-medium text-gray-400">{stat.percent}%</span>
                         </span>
                     </span>
                 </div>

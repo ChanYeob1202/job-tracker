@@ -14,7 +14,7 @@ type JobsBoardProps = {
   updateField: (id: string, field: keyof Job, nameValue: string) => Promise <void>
 };
 
-function JobsBoard({ initialRows, jobLoadingStatus, editorJob, setEditorJob, updateField }: JobsBoardProps) {
+function JobsBoard({ initialRows, jobLoadingStatus, setEditorJob, updateField }: JobsBoardProps) {
 
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -53,12 +53,12 @@ function JobsBoard({ initialRows, jobLoadingStatus, editorJob, setEditorJob, upd
         updateField = { updateField }
       />
 
+      <h2 className="mt-8 mb-3 text-lg font-semibold text-gray-800">All applications</h2>
+
       <ActionBar
         setSearchTerm={setSearchTerm}
         searchTerm={searchTerm}
         setSelectedStatus={setSelectedStatus}
-        editorJob={editorJob}
-        setEditorJob={setEditorJob}
       />
 
       <JobTable

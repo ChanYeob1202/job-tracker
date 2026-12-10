@@ -31,59 +31,61 @@ function FollowUp({ initialRows, jobLoadingStatus, setEditorJob, updateField }: 
 
   return (
     //여기서 return 해야 할 것은, follow up cards containing compnay name, follow up date, and follow up button.
-    <section className="w-full mt-2 rounded-2xl border border-black/5 bg-black/[0.03] p-5">
-      {/* first header row */}
-      <div className="flex items-start justify-between">
+    <section className="w-full mt-4 rounded-2xl border border-black/5 bg-white px-5 py-4">
+      {/* header row: title + due count on the left, view all on the right */}
+      <div className="flex items-start justify-between gap-4">
         <div>
-          {/* icon */}
           <div className="flex gap-2 items-center">
-            <div className="font-bold text-sm">Follow Ups</div>
-            <div className="text-sm px-2  bg-brand-500 rounded-xl font-semibold text-white">{sortedQueueLength}</div>
+            <h2 className="font-semibold text-base text-gray-800">Follow-ups</h2>
+            <span className="text-xs px-2 py-0.5 bg-brand-500 rounded-md font-semibold text-white">
+              {sortedQueueLength} due
+            </span>
           </div>
-          <p className="mt-1 font-extralight text-xs text-gray-600 ">
+          <p className="mt-1 font-extralight text-xs text-gray-600">
             Jobs show up here {FOLLOW_UP_NOTICE_DAYS} days before a follow-up is due — {FOLLOW_UP_INTERVAL_DAYS} days after your last update.
           </p>
         </div>
-        <div
-          onClick={() => {
-            setViewOpen((prev) => !prev);
-          }}
-          className="text-x underline  text-brand-500 hover:cursor-pointer hover:transition-transform hover:font-bold duration-200">
-          {viewOpen ? "show less ←" : "view all →"}
-        </div>
+        {restQueue.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setViewOpen((prev) => !prev)}
+            className="shrink-0 text-sm font-medium underline underline-offset-4 text-brand-500 hover:opacity-80 transition"
+          >
+            {viewOpen ? "Show less" : "View all"}
+          </button>
+        )}
       </div>
 
       {/* empty state */}
       {!jobLoadingStatus && sortedQueueLength === 0 && (
-        <p className="mt-4 rounded-xl bg-white p-4 text-center text-xs text-gray-500">
+        <p className="mt-4 rounded-xl bg-black/[0.03] p-4 text-center text-xs text-gray-500">
           Nothing due yet. We’ll remind you {FOLLOW_UP_NOTICE_DAYS} days before each follow-up.
         </p>
       )}
 
-      {/* card section: first 4 always visible */}
-      <div className="mt-4 grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+      {/* list: first 4 rows always visible */}
+      <ul className="mt-2 divide-y divide-black/5">
         {quickQueue.map((queue) => (
-          <FollowUpCard 
-            key={queue.row.id} 
-            id={queue.row.id} 
-            row={queue.row} 
-            info={queue.info} 
-            setEditorJob={setEditorJob} 
-            setViewOpen={setViewOpen} 
-            updateField = {updateField}
-            />
-
+          <FollowUpCard
+            key={queue.row.id}
+            id={queue.row.id}
+            row={queue.row}
+            info={queue.info}
+            setEditorJob={setEditorJob}
+            setViewOpen={setViewOpen}
+            updateField={updateField}
+          />
         ))}
-      </div>
+      </ul>
       <div
         className={`grid transition-[grid-template-rows] duration-300 ease-out ${viewOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div className="overflow-hidden">
-          <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+          <ul className="divide-y divide-black/5 border-t border-black/5">
             {restQueue.map((queue) => (
-              <FollowUpCard key={queue.row.id} id={queue.row.id} row={queue.row} info={queue.info} setEditorJob={setEditorJob} updateField = {updateField} setViewOpen={setViewOpen} />
+              <FollowUpCard key={queue.row.id} id={queue.row.id} row={queue.row} info={queue.info} setEditorJob={setEditorJob} updateField={updateField} setViewOpen={setViewOpen} />
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>

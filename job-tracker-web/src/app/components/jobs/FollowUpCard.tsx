@@ -1,8 +1,6 @@
 "use client"
 import { useState, useRef, useEffect, Dispatch, SetStateAction, useOptimistic} from "react"
 import type { Job } from "@/types/job"
-import { FaRegPaperPlane } from "react-icons/fa";
-import { FaRegCalendarAlt } from "react-icons/fa";
 import { IoIosCheckmark } from "react-icons/io";
 
 import { HiOutlineDotsHorizontal } from "react-icons/hi";
@@ -20,10 +18,11 @@ type FollowUpCardProps = {
   updateField: (id: string, field: keyof Job, nameValue: string) => Promise<void>
 }
 
+// same colors as before, now as a pill (light background + colored text)
 const dueStatusColor: Record<DueStatus, string> = {
-  upcoming: "text-gray-500",
-  today: "text-amber-500 font-semibold",
-  overdue: "text-red-500 font-semibold",
+  upcoming: "bg-gray-100 text-gray-500",
+  today: "bg-amber-50 text-amber-500 font-semibold",
+  overdue: "bg-red-50 text-red-500 font-semibold",
 };
 
 
@@ -91,61 +90,52 @@ function FollowUpCard({ row, info, setEditorJob, setViewOpen, updateField, id }:
   ]
 
   return (
-    <div className="flex flex-col gap-2 bg-white rounded-xl m-2 p-4 z-0">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CompanyAvatar company={info.company} size="sm" />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{info.company}</p>
-            <p className="truncate text-xs text-gray-500">{row.role}</p>
-          </div>
-        </div>
-        <div
-          className="relative"
-          ref={optionRef}
+    <li className="flex items-center gap-3 py-3">
+      <CompanyAvatar company={info.company} size="sm" />
+
+      {/* mobile: stacked. md+: company | role | due pill in columns */}
+      <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-4">
+        <p className="truncate text-sm font-semibold text-gray-800">{info.company}</p>
+        <p className="truncate text-sm text-gray-500">{row.role}</p>
+        <span
+          title={formatDueDate(info.dueDate)}
+          className={`mt-1 md:mt-0 inline-block w-fit rounded-md px-2 py-0.5 text-xs ${dueStatusColor[info.dueStatus]}`}
         >
-          <HiOutlineDotsHorizontal
-            className="hover:cursor-pointer z-30"
-            onClick={() => { setSettingOpen((prev => !prev)) }}
-          />
-          {/* options */}
-          {settingOpen ?
-            (
-              <ul
-                className="absolute right-0 top-full z-10  w-max rounded-lg  bg-white px-2 py-1 border border-gray-200"
-              >
-                {settingOptions.map((opt, idx) => (
-                  <li
-                    key={idx}
-                    onClick={opt.event}
-                    className={`m-1 flex items-center gap-1.5 text-xs transition-all duration-200 hover:cursor-pointer hover:font-semibold ${opt.textColor}`}
-                  >
-                    <opt.icon className="text-sm" />
-                    {opt.label}
-                  </li>
-                ))}
-              </ul>
-            )
-            : ""}
-        </div>
+          {info.dueLabel}
+        </span>
       </div>
-      <div className="flex ml-2 gap-2 items-center text-xs text-gray-500">
-        <p><FaRegCalendarAlt /></p>
-        <p>{formatDueDate(info.dueDate)}</p>
+
+      <button
+        type="button"
+        onClick={() => setEditorJob(row)}
+        className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition"
+      >
+        View job
+      </button>
+
+      <div className="relative shrink-0" ref={optionRef}>
+        <HiOutlineDotsHorizontal
+          className="hover:cursor-pointer text-gray-500"
+          onClick={() => { setSettingOpen((prev => !prev)) }}
+        />
+        {settingOpen ?
+          (
+            <ul className="absolute right-0 top-full z-10 w-max rounded-lg bg-white px-2 py-1 border border-gray-200">
+              {settingOptions.map((opt, idx) => (
+                <li
+                  key={idx}
+                  onClick={opt.event}
+                  className={`m-1 flex items-center gap-1.5 text-xs transition-all duration-200 hover:cursor-pointer hover:font-semibold ${opt.textColor}`}
+                >
+                  <opt.icon className="text-sm" />
+                  {opt.label}
+                </li>
+              ))}
+            </ul>
+          )
+          : ""}
       </div>
-      <p className={`ml-2 text-xs ${dueStatusColor[info.dueStatus]}`}>{info.dueLabel}</p>
-      {/* wrapper carries the tooltip — disabled buttons don't reliably fire hover events */}
-      <span title="Coming soon" className="mt-auto lg:w-2/3 self-center cursor-not-allowed">
-        <button
-          // TODO: click => sending email 하나의 포맷을정해서 메일을 오픈해서 회사명만 바꾸기??
-          disabled
-          className="w-full py-1 text-xs flex gap-1 items-center justify-center rounded-xl bg-brand-500 font-bold text-white disabled:opacity-50 disabled:pointer-events-none"
-        >
-          <span><FaRegPaperPlane /></span>
-          <span>Follow Up</span>
-        </button>
-      </span>
-    </div>
+    </li>
   )
 }
 
