@@ -72,3 +72,5 @@ That's it. ~15 lines of code, one file.
 3. Pick `applied` -> only applied rows show. Pick `All` -> everything returns.
 4. With a filter active, edit a row's status to something that no longer matches the filter -> it should disappear from the visible list (because `rows` updated and the derived list re-runs).
 5. With a filter active, delete a row -> it should be removed cleanly.
+
+
