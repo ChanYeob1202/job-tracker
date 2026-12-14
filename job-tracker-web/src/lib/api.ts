@@ -56,7 +56,10 @@ export const apiFetch = async (
       const refreshed = await tryRefresh();
       if (refreshed) {
         return apiFetch(path, options, true);
-      } else {
+      } else if (path !== "/auth/me") {
+        // /auth/me only asks "am I signed in?" — a 401 there is a normal "no",
+        // not an expired session. Redirecting on it reloads /signin, which calls
+        // /auth/me again → 401 → reload → ... forever.
         window.location.href = "/signin";
       }
       return undefined;
