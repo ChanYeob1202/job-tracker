@@ -10,22 +10,22 @@ type FormType = {
   onCancel: () => void; 
 };
 
-const labelClass = "text-xs font-medium text-gray-600";
+const labelClass = "text-xs font-medium text-gray-600 dark:text-gray-400";
 
 const fieldClass =
-  "w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 " +
-  "placeholder:text-gray-400 outline-none transition hover:border-gray-300 " +
-  "focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-gray-50 disabled:text-gray-500";
+  "w-full min-w-0 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 " +
+  "placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none transition hover:border-gray-300 dark:hover:border-gray-600 " +
+  "focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-500/30 disabled:bg-gray-50 dark:disabled:bg-gray-800/60 disabled:text-gray-500 dark:disabled:text-gray-400";
 
 // Same hues as JobTable's STATUS_STYLE so the form and the table read alike.
 const STATUS_ACTIVE: Record<string, string> = {
-  applied: "bg-sky-50 text-sky-700 ring-1 ring-sky-300",
-  interview: "bg-amber-50 text-amber-700 ring-1 ring-amber-300",
-  offer: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-300",
-  rejected: "bg-rose-50 text-rose-600 ring-1 ring-rose-300",
-  "no respond": "bg-slate-100 text-slate-600 ring-1 ring-slate-300",
+  applied: "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-300 dark:ring-sky-500/40",
+  interview: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-300 dark:ring-amber-500/40",
+  offer: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-300 dark:ring-emerald-500/40",
+  rejected: "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-300 dark:ring-rose-500/40",
+  "no respond": "bg-slate-100 dark:bg-slate-500/15 text-slate-600 dark:text-slate-300 ring-1 ring-slate-300 dark:ring-slate-500/40",
 };
-const STATUS_ACTIVE_FALLBACK = "bg-gray-100 text-gray-700 ring-1 ring-gray-300";
+const STATUS_ACTIVE_FALLBACK = "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 ring-1 ring-gray-300 dark:ring-gray-600";
 
 type TextFieldProps = {
   id: string;
@@ -130,16 +130,16 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
       onSubmit={handleSubmit}
     >
       <div>
-        <h2 className="text-lg font-semibold text-gray-900">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           {initialJob ? "Edit application" : "New application"}
         </h2>
-        <p className="mt-0.5 text-sm text-gray-500">
+        <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
           {initialJob ? `${initialJob.company} · ${initialJob.role}` : "Track a job you applied to."}
         </p>
       </div>
 
       <fieldset disabled={isSubmitting} className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-xs font-medium text-gray-600">Status</legend>
+        <legend className="mb-1.5 text-xs font-medium text-gray-600 dark:text-gray-400">Status</legend>
         <div className="flex flex-wrap gap-2">
           {statusOptions.map((s) => {
             const active = status === s;
@@ -150,7 +150,7 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
                 aria-pressed={active}
                 onClick={() => setStatus(s)}
                 className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition hover:cursor-pointer ${
-                  active ? STATUS_ACTIVE[s] ?? STATUS_ACTIVE_FALLBACK : "text-gray-500 ring-1 ring-gray-200 hover:bg-gray-50"
+                  active ? STATUS_ACTIVE[s] ?? STATUS_ACTIVE_FALLBACK : "text-gray-500 dark:text-gray-400 ring-1 ring-gray-200 dark:ring-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/60"
                 }`}
               >
                 {s}
@@ -237,12 +237,12 @@ function JobForm({ statusOptions, initialJob, onCancel, onSuccess }: FormType) {
         </div>
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-gray-100 dark:border-gray-800 pt-4">
         <button
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 transition hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           Cancel
         </button>

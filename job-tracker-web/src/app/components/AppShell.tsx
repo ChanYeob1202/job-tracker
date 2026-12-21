@@ -50,16 +50,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
       
-        <header className="flex items-center gap-3 border-b border-gray-100 bg-white/80 px-4 py-3 backdrop-blur-md md:hidden">
+        <header className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 px-4 py-3 backdrop-blur-md md:hidden">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"
-            className="grid h-9 w-9 place-items-center rounded-lg text-gray-700 transition hover:bg-gray-100 hover:cursor-pointer"
+            className="grid h-9 w-9 place-items-center rounded-lg text-gray-700 dark:text-gray-300 transition hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer"
           >
             <LuMenu className="text-xl" />
           </button>
-          <span className="text-lg font-bold tracking-tight text-gray-900">
+          <span className="text-lg font-bold tracking-tight text-gray-900 dark:text-gray-100">
             Landr
           </span>
         </header>

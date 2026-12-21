@@ -43,11 +43,11 @@ type AuthFormProps = {
 }
 
 function AuthForm({ email,showUsername, userName, password, emailTitle, passwordTitle, jobTitle,  showConfirmPassword, confirmPassword, onSubmit, onChange, buttonText, buttonDisabled,  link, linkText, errors, serverError }: AuthFormProps) {
-  const labelClass = "mb-1 text-sm font-medium text-gray-700";
+  const labelClass = "mb-1 text-sm font-medium text-gray-700 dark:text-gray-300";
   // Field errors sit just under their input; -mt-4 pulls them up against the input's mb-4 gap.
-  const fieldErrorClass = "-mt-3 mb-3 text-sm text-red-600";
+  const fieldErrorClass = "-mt-3 mb-3 text-sm text-red-600 dark:text-red-400";
   const inputClass =
-    "mb-4 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 " +
+    "mb-4 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-gray-900 dark:text-gray-100 " +
     "placeholder-gray-400 outline-none transition focus:border-brand-500 " +
     "focus:ring-2 focus:ring-brand-200";
 
@@ -107,7 +107,7 @@ function AuthForm({ email,showUsername, userName, password, emailTitle, password
   ];
 
   return (
-    <div className="relative isolate mx-auto mt-16 flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white p-8 shadow-xl shadow-brand-500/5">
+    <div className="relative isolate mx-auto mt-16 flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-8 shadow-xl shadow-brand-500/5 dark:shadow-black/20">
       {/* Solid brand accent line across the top of the card */}
       <div
         aria-hidden
@@ -115,10 +115,10 @@ function AuthForm({ email,showUsername, userName, password, emailTitle, password
       />
 
       <div className="mb-6 text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
           {heading}
         </h1>
-        <p className="mt-1 text-sm text-gray-500">{subheading}</p>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{subheading}</p>
       </div>
 
       <form className="flex flex-col" onSubmit={onSubmit}>
@@ -143,7 +143,7 @@ function AuthForm({ email,showUsername, userName, password, emailTitle, password
         ))}
 
         {serverError &&
-          <p role="alert" className="mb-2 text-sm text-red-600">{serverError}</p>
+          <p role="alert" className="mb-2 text-sm text-red-600 dark:text-red-400">{serverError}</p>
         }
 
         <button
@@ -156,7 +156,7 @@ function AuthForm({ email,showUsername, userName, password, emailTitle, password
       </form>
       <Link
         href={link}
-        className="mt-6 text-center text-sm font-medium text-gray-500 transition hover:text-brand-600 hover:cursor-pointer"
+        className="mt-6 text-center text-sm font-medium text-gray-500 dark:text-gray-400 transition hover:text-brand-600 dark:hover:text-brand-400 hover:cursor-pointer"
       >
         {linkText}
       </Link>

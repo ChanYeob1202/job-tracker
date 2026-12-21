@@ -40,10 +40,10 @@ function LandingPage() {
          as a mirror-perfect template. One headline color, one primary action. */}
       <section className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-20 lg:grid-cols-[5fr_6fr] lg:gap-14 lg:py-28">
         <div className="text-center lg:text-left">
-          <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
+          <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-gray-900 dark:text-gray-100 sm:text-5xl lg:text-6xl">
             Every application, in one board.
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-gray-600 lg:mx-0 mx-auto">
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-gray-600 dark:text-gray-400 lg:mx-0 mx-auto">
             Stop juggling spreadsheets and email threads. Track applications,
             interviews, and offers in one place.
           </p>
@@ -59,22 +59,22 @@ function LandingPage() {
             </button>
             <Link
               href="/signup"
-              className="text-sm font-medium text-gray-500 underline-offset-4 transition hover:text-gray-900 hover:underline"
+              className="text-sm font-medium text-gray-500 dark:text-gray-400 underline-offset-4 transition hover:text-gray-900 dark:hover:text-gray-100 hover:underline"
             >
               or sign up
             </Link>
           </div>
-          <p className="mt-4 text-sm text-gray-400">
+          <p className="mt-4 text-sm text-gray-400 dark:text-gray-500">
             No signup required to explore the demo.
           </p>
           {demoSlow && !demoError && (
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
               Hang tight — our server is stretching after a nap. Give it a few
               seconds. ☕
             </p>
           )}
           {demoError && (
-            <p role="alert" className="mt-2 text-sm text-red-600">
+            <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
               {demoError}
             </p>
           )}
@@ -87,7 +87,7 @@ function LandingPage() {
          and shadows drops the "3 equal template cards" tell; a thin divider
          carries the separation instead. */}
       <section className="mx-auto w-full max-w-5xl px-6 pb-24">
-        <div className="grid grid-cols-1 gap-y-8 border-t border-gray-100 pt-10 sm:grid-cols-3 sm:gap-x-0 sm:divide-x sm:divide-gray-100">
+        <div className="grid grid-cols-1 gap-y-8 border-t border-gray-100 dark:border-gray-800 pt-10 sm:grid-cols-3 sm:gap-x-0 sm:divide-x sm:divide-gray-100 dark:sm:divide-gray-800">
           <Feature
             title="One board, every status"
             body="Applied, interviewing, offer, rejected — see where each application stands at a glance."
@@ -110,10 +110,10 @@ function LandingPage() {
    layout, but with hardcoded rows and no editing. Kept intentionally in sync
    with JobTable's visual language so the landing shows the real product. */
 const STATUS_STYLE: Record<string, string> = {
-  applied: "bg-sky-50 text-sky-700 ring-1 ring-sky-200",
-  "interview": "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
-  offer: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
-  rejected:  "bg-rose-50 text-rose-600 ring-1 ring-rose-200",
+  applied: "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-200 dark:ring-sky-500/30",
+  "interview": "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-200 dark:ring-amber-500/30",
+  offer: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-200 dark:ring-emerald-500/30",
+  rejected:  "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-200 dark:ring-rose-500/30",
 };
 
 const PREVIEW_COLUMNS = [
@@ -132,22 +132,22 @@ const PREVIEW_ROWS = [
 ];
 
 const thClass =
-  "border-b border-gray-100 px-4 py-2.5 text-left text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap";
+  "border-b border-gray-100 dark:border-gray-800 px-4 py-2.5 text-left text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider whitespace-nowrap";
 const tdClass =
-  "border-b border-gray-100 px-4 py-2.5 text-sm text-gray-700 align-middle whitespace-nowrap";
+  "border-b border-gray-100 dark:border-gray-800 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 align-middle whitespace-nowrap";
 
 function BoardPreview() {
   return (
     <div
       aria-hidden
-      className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm"
+      className="overflow-x-auto rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm"
     >
       <table className="w-full min-w-max table-auto border-collapse">
         <thead>
-          <tr className="bg-gray-50/70">
+          <tr className="bg-gray-50/70 dark:bg-gray-800/40">
             {PREVIEW_COLUMNS.map(({ label, icon }) => (
               <th key={label} className={thClass}>
-                <span className="inline-flex items-center gap-1.5 text-gray-400">
+                <span className="inline-flex items-center gap-1.5 text-gray-400 dark:text-gray-500">
                   {icon}
                   {label}
                 </span>
@@ -157,8 +157,8 @@ function BoardPreview() {
         </thead>
         <tbody>
           {PREVIEW_ROWS.map((row) => (
-            <tr key={row.company} className="transition-colors hover:bg-gray-50/60">
-              <td className={`${tdClass} font-medium text-gray-900`}>{row.company}</td>
+            <tr key={row.company} className="transition-colors hover:bg-gray-50/60 dark:hover:bg-gray-800/40">
+              <td className={`${tdClass} font-medium text-gray-900 dark:text-gray-100`}>{row.company}</td>
               <td className={tdClass}>{row.role}</td>
               <td className={tdClass}>{row.source}</td>
               <td className={tdClass}>
@@ -180,8 +180,8 @@ function BoardPreview() {
 function Feature({ title, body }: { title: string; body: string }) {
   return (
     <div className="sm:px-8 sm:first:pl-0 sm:last:pr-0">
-      <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-gray-500">{body}</p>
+      <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{body}</p>
     </div>
   );
 }

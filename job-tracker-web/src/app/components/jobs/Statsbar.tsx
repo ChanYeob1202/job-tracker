@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Job } from "@/types/job";
 import { LuFileText, LuMessageSquare, LuCircleX, LuPartyPopper, LuX } from "react-icons/lu";
@@ -44,6 +44,16 @@ function Statsbar({ apps }: StatsbarProps) {
     const [showInterviews, setShowInterviews] = useState(false);
 
     // The actual interviewing jobs (not just how many), for the popup list.
+    // Escape closes the popup (same as the sidebar and profile menu).
+    useEffect(() => {
+        if (!showInterviews) return;
+        const handleKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setShowInterviews(false);
+        };
+        document.addEventListener("keydown", handleKey);
+        return () => document.removeEventListener("keydown", handleKey);
+    }, [showInterviews]);
+
     const interviewJobs = useMemo(() => apps.filter((a) => a.status.includes("interview")), [apps]);
 
     const stats = useMemo<Stat[]>(() => {
@@ -61,40 +71,44 @@ function Statsbar({ apps }: StatsbarProps) {
         const pct = (count: number) => (total === 0 ? 0 : Math.round((count / total) * 100));
 
         return [
-            { icon: <LuFileText />, label: "Applied", value: total, percent: pct(total), iconClass: "bg-brand-50 text-brand-500", detail: `Today ${appliedToday} · This week ${appliedThisWeek}` },
-            { icon: <LuMessageSquare />, label: "Interviewing", value: interviewing, percent: pct(interviewing), iconClass: "bg-violet-50 text-violet-500", onClick: () => setShowInterviews(true) },
-            { icon: <LuPartyPopper />, label: "Offers", value: offers, percent: pct(offers), iconClass: "bg-emerald-50 text-emerald-500" },
-           { icon: <LuCircleX />, label: "Rejected", value: rejected, percent: pct(rejected), iconClass: "bg-rose-50 text-rose-500" }
+            { icon: <LuFileText />, label: "Applied", value: total, percent: pct(total), iconClass: "bg-brand-50 dark:bg-brand-500/15 text-brand-500", detail: `Today ${appliedToday} · This week ${appliedThisWeek}` },
+            { icon: <LuMessageSquare />, label: "Interviewing", value: interviewing, percent: pct(interviewing), iconClass: "bg-violet-50 dark:bg-violet-500/15 text-violet-500", onClick: () => setShowInterviews(true) },
+            { icon: <LuPartyPopper />, label: "Offers", value: offers, percent: pct(offers), iconClass: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-500" },
+           { icon: <LuCircleX />, label: "Rejected", value: rejected, percent: pct(rejected), iconClass: "bg-rose-50 dark:bg-rose-500/15 text-rose-500" }
 
         ];
     }, [apps, interviewJobs]);
 
     return (
         <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {stats.map((stat) => (
-                <div
+            {stats.map((stat) => {
+                // A clickable card is a real <button> (Tab + Enter work); the rest are plain divs.
+                const Card = stat.onClick ? "button" : "div";
+                return (
+                <Card
                     key={stat.label}
+                    type={stat.onClick ? "button" : undefined}
                     onClick={stat.onClick}
-                    role={stat.onClick ? "button" : undefined}
-                    className={`flex items-center gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 shadow-sm sm:px-6 sm:py-4 overflow-hidden ${stat.onClick ? "cursor-pointer transition hover:border-violet-200 hover:shadow-md" : ""}`}
+                    className={`flex items-center gap-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 py-3 text-left shadow-sm sm:px-6 sm:py-4 overflow-hidden ${stat.onClick ? "cursor-pointer transition hover:border-violet-200 dark:hover:border-violet-500/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-violet-400" : ""}`}
                 >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${stat.iconClass ?? "bg-gray-50 text-gray-400"}`}>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${stat.iconClass ?? "bg-gray-50 dark:bg-gray-800/60 text-gray-400 dark:text-gray-500"}`}>
                         {stat.icon}
                     </span>
                     <span className="flex flex-col">
-                        <span className="text-xs text-gray-400">{stat.label}</span>
+                        <span className="text-xs text-gray-400 dark:text-gray-500">{stat.label}</span>
                         <span className="flex items-baseline gap-2">
-                            <span className="text-2xl font-semibold tracking-tight text-gray-800">
+                            <span className="text-2xl font-semibold tracking-tight text-gray-800 dark:text-gray-100">
                                 {stat.value}
                             </span>
-                            <span className="text-xs font-medium text-gray-400">{stat.percent}%</span>
+                            <span className="text-xs font-medium text-gray-400 dark:text-gray-500">{stat.percent}%</span>
                         </span>
                         {stat.detail && (
-                            <span className="text-xs text-gray-500">{stat.detail}</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{stat.detail}</span>
                         )}
                     </span>
-                </div>
-            ))}
+                </Card>
+                );
+            })}
 
             {showInterviews && (
                 // Dark backdrop. Clicking it closes the popup.
@@ -104,16 +118,19 @@ function Statsbar({ apps }: StatsbarProps) {
                 >
                     {/* stopPropagation: clicks INSIDE the box shouldn't reach the backdrop and close it */}
                     <div
-                        className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Ongoing interviews"
+                        className="w-full max-w-md rounded-xl bg-white dark:bg-gray-900 p-5 shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="mb-3 flex items-center justify-between">
-                            <h3 className="text-base font-semibold text-gray-800">
+                            <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">
                                 Ongoing interviews ({interviewJobs.length})
                             </h3>
                             <button
                                 onClick={() => setShowInterviews(false)}
-                                className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                                className="rounded-md p-1 text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-400"
                                 aria-label="Close"
                             >
                                 <LuX />
@@ -121,15 +138,15 @@ function Statsbar({ apps }: StatsbarProps) {
                         </div>
 
                         {interviewJobs.length === 0 ? (
-                            <p className="text-sm text-gray-500">No interviews right now.</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">No interviews right now.</p>
                         ) : (
                             <ul className="max-h-80 space-y-2 overflow-y-auto">
                                 {interviewJobs.map((job) => (
-                                    <li key={job.id} className="flex items-center gap-3 rounded-lg border border-gray-100 px-3 py-2">
+                                    <li key={job.id} className="flex items-center gap-3 rounded-lg border border-gray-100 dark:border-gray-800 px-3 py-2">
                                         <CompanyAvatar company={job.company} size="sm" />
                                         <span className="flex flex-col">
-                                            <span className="text-sm font-medium text-gray-800">{job.company}</span>
-                                            <span className="text-xs text-gray-500">{job.role ?? "No role listed"}</span>
+                                            <span className="text-sm font-medium text-gray-800 dark:text-gray-100">{job.company}</span>
+                                            <span className="text-xs text-gray-500 dark:text-gray-400">{job.role ?? "No role listed"}</span>
                                         </span>
                                     </li>
                                 ))}

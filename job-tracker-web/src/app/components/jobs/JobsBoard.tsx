@@ -53,7 +53,7 @@ function JobsBoard({ initialRows, jobLoadingStatus, setEditorJob, updateField }:
         updateField = { updateField }
       />
 
-      <h2 className="mt-8 mb-3 text-lg font-semibold text-gray-800">All applications</h2>
+      <h2 className="mt-8 mb-3 text-lg font-semibold text-gray-800 dark:text-gray-100">All applications</h2>
 
       <ActionBar
         setSearchTerm={setSearchTerm}

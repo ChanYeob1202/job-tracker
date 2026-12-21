@@ -58,7 +58,7 @@ function EditableCell({
             href={stored}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-brand-600 underline hover:text-brand-700 truncate"
+            className="text-brand-600 dark:text-brand-400 underline hover:text-brand-700 dark:hover:text-brand-300 truncate"
           >
             {readLabel}
           </a>
@@ -66,7 +66,7 @@ function EditableCell({
             type="button"
             onClick={startEdit}
             aria-label="Edit"
-            className="text-gray-400 hover:text-gray-700 cursor-pointer px-1"
+            className="text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 cursor-pointer px-1"
           >
             ✎
           </button>
