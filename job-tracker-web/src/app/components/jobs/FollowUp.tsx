@@ -1,7 +1,10 @@
 "use client"
 import { useState, Dispatch, SetStateAction } from "react"
 import type { Job } from "@/types/job"
-import { followUpInfo, DAY_MS, FOLLOW_UP_INTERVAL_DAYS, FOLLOW_UP_NOTICE_DAYS } from "@/lib/followUp";
+import {
+  followUpInfo, isGhosted, byPromise,
+  DAY_MS, FOLLOW_UP_INTERVAL_DAYS, FOLLOW_UP_NOTICE_DAYS, GHOSTED_AFTER_DAYS, TOP_FOLLOW_UPS,
+} from "@/lib/followUp";
 import FollowUpCard from "./FollowUpCard";
 
 type FollowUpProps = {
@@ -15,19 +18,24 @@ const queueDate = FOLLOW_UP_NOTICE_DAYS * DAY_MS;
 
 function FollowUp({ initialRows, jobLoadingStatus, setEditorJob, updateField }: FollowUpProps) {
   const [viewOpen, setViewOpen] = useState(false);
+  const [ghostedOpen, setGhostedOpen] = useState(false);
   const [currentTime] = useState(() => Date.now());
 
   const eligibleJobs = initialRows.filter((job) => job.status !== "rejected" && job.status !== "offer");
   const followUpQueue = eligibleJobs.map(row => ({ row, info: followUpInfo(row, currentTime) }))
-  // this will be queues that has only 14 or less than 14 days to follow up;
 
-  const dueSoonQueue = followUpQueue.filter(row => row.info.dueDate - currentTime <= queueDate);
+  // stale "applied" jobs (and ones already marked "no respond") leave the queue
+  const ghostedQueue = followUpQueue.filter(item => isGhosted(item.row, item.info));
+  const activeQueue = followUpQueue.filter(item => !isGhosted(item.row, item.info));
 
-  // a larger number of milliseconds means a newer (more recent) date
-  const sortedQueue = [...dueSoonQueue].sort((a, b) => a.info.daysUntilDueDate - b.info.daysUntilDueDate);
+  // only jobs that are due within FOLLOW_UP_NOTICE_DAYS
+  const dueSoonQueue = activeQueue.filter(item => item.info.dueDate - currentTime <= queueDate);
+
+  // most promising first (favorite > interview > applied), then most due
+  const sortedQueue = [...dueSoonQueue].sort(byPromise);
   const sortedQueueLength = sortedQueue.length;
-  const quickQueue = sortedQueue.slice(0, 4);
-  const restQueue = sortedQueue.slice(4);
+  const quickQueue = sortedQueue.slice(0, TOP_FOLLOW_UPS);
+  const restQueue = sortedQueue.slice(TOP_FOLLOW_UPS);
 
   return (
     //여기서 return 해야 할 것은, follow up cards containing compnay name, follow up date, and follow up button.
@@ -42,7 +50,7 @@ function FollowUp({ initialRows, jobLoadingStatus, setEditorJob, updateField }: 
             </span>
           </div>
           <p className="mt-1 font-extralight text-xs text-gray-600">
-            Jobs show up here {FOLLOW_UP_NOTICE_DAYS} days before a follow-up is due — {FOLLOW_UP_INTERVAL_DAYS} days after your last update.
+            Your top {TOP_FOLLOW_UPS} for today, most promising first. Jobs show up {FOLLOW_UP_NOTICE_DAYS} days before a follow-up is due ({FOLLOW_UP_INTERVAL_DAYS} days after your last update).
           </p>
         </div>
         {restQueue.length > 0 && (
@@ -51,7 +59,7 @@ function FollowUp({ initialRows, jobLoadingStatus, setEditorJob, updateField }: 
             onClick={() => setViewOpen((prev) => !prev)}
             className="shrink-0 text-sm font-medium underline underline-offset-4 text-brand-500 hover:opacity-80 transition"
           >
-            {viewOpen ? "Show less" : "View all"}
+            {viewOpen ? "Show less" : `Show all ${sortedQueueLength}`}
           </button>
         )}
       </div>
@@ -63,7 +71,7 @@ function FollowUp({ initialRows, jobLoadingStatus, setEditorJob, updateField }: 
         </p>
       )}
 
-      {/* list: first 4 rows always visible */}
+      {/* list: top TOP_FOLLOW_UPS rows always visible */}
       <ul className="mt-2 divide-y divide-black/5">
         {quickQueue.map((queue) => (
           <FollowUpCard
@@ -88,6 +96,26 @@ function FollowUp({ initialRows, jobLoadingStatus, setEditorJob, updateField }: 
           </ul>
         </div>
       </div>
+
+      {/* ghosted: no reply GHOSTED_AFTER_DAYS+ days after applying — out of the way, but not deleted */}
+      {ghostedQueue.length > 0 && (
+        <div className="mt-3 border-t border-black/5 pt-3">
+          <button
+            type="button"
+            onClick={() => setGhostedOpen((prev) => !prev)}
+            className="text-xs text-gray-500 hover:text-gray-700 transition"
+          >
+            {ghostedOpen ? "Hide" : "Show"} ghosted ({ghostedQueue.length}) · no reply in {GHOSTED_AFTER_DAYS / 7}+ weeks
+          </button>
+          {ghostedOpen && (
+            <ul className="mt-2 divide-y divide-black/5 opacity-60">
+              {ghostedQueue.map((queue) => (
+                <FollowUpCard key={queue.row.id} id={queue.row.id} row={queue.row} info={queue.info} setEditorJob={setEditorJob} updateField={updateField} setViewOpen={setViewOpen} />
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   )
 }
