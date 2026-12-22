@@ -36,7 +36,8 @@ function JobFilterBar({ setSelectedStatus }: JobFilterBarProps) {
 
   return (
     <select
-      className="sm:px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-200 transition cursor-pointer"
+      aria-label="Filter by status"
+      className="sm:px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-600 dark:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 transition cursor-pointer"
       onChange={(e) => setSelectedStatus(e.target.value)}
     >
       {JOB_STATUS_FILTERS.map((status, idx) => (

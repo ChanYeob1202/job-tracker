@@ -17,9 +17,9 @@ function Spinner({ size = "md", label }: SpinnerProps) {
       className="flex flex-col items-center justify-center gap-2"
     >
       <div
-        className={`${sizeMap[size]} animate-spin rounded-full border-gray-300 border-t-gray-700`}
+        className={`${sizeMap[size]} animate-spin rounded-full border-gray-300 dark:border-gray-600 border-t-gray-700 dark:border-t-gray-200`}
       />
-      {label && <span className="text-sm text-gray-600">{label}</span>}
+      {label && <span className="text-sm text-gray-600 dark:text-gray-400">{label}</span>}
       <span className="sr-only">Loading</span>
     </div>
   );

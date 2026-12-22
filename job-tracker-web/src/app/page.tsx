@@ -29,18 +29,18 @@ export default function Page() {
 
   return (
     <div className="">
-      <div className="mt-8 p-4">
+      <div className="p-2 sm:p-4">
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-gray-400">{today}</p>
-            <h1 className="mt-1 text-2xl font-semibold text-gray-800">
+            <p className="text-xs font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">{today}</p>
+            <h1 className="mt-1 text-2xl font-semibold text-gray-800 dark:text-gray-100">
               {user.userName}&apos;s applications
             </h1>
           </div>
           <button
             type="button"
             onClick={() => setEditorJob("new")}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap px-4 py-2.5 rounded-lg bg-gray-900 hover:bg-gray-700 text-white text-sm font-medium transition"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap px-4 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium shadow-sm transition hover:cursor-pointer"
           >
             <LuPlus className="text-base" />
             Add job

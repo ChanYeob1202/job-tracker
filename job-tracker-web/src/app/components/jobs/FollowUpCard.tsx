@@ -20,9 +20,9 @@ type FollowUpCardProps = {
 
 // same colors as before, now as a pill (light background + colored text)
 const dueStatusColor: Record<DueStatus, string> = {
-  upcoming: "bg-gray-100 text-gray-500",
-  today: "bg-amber-50 text-amber-500 font-semibold",
-  overdue: "bg-red-50 text-red-500 font-semibold",
+  upcoming: "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400",
+  today: "bg-amber-50 dark:bg-amber-500/15 text-amber-500 font-semibold",
+  overdue: "bg-red-50 dark:bg-red-500/15 text-red-500 font-semibold",
 };
 
 
@@ -95,8 +95,8 @@ function FollowUpCard({ row, info, setEditorJob, setViewOpen, updateField, id }:
 
       {/* mobile: stacked. md+: company | role | due pill in columns */}
       <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-4">
-        <p className="truncate text-sm font-semibold text-gray-800">{info.company}</p>
-        <p className="truncate text-sm text-gray-500">{row.role}</p>
+        <p className="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">{info.company}</p>
+        <p className="truncate text-sm text-gray-500 dark:text-gray-400">{row.role}</p>
         <span
           title={formatDueDate(info.dueDate)}
           className={`mt-1 md:mt-0 inline-block w-fit rounded-md px-2 py-0.5 text-xs ${dueStatusColor[info.dueStatus]}`}
@@ -108,27 +108,36 @@ function FollowUpCard({ row, info, setEditorJob, setViewOpen, updateField, id }:
       <button
         type="button"
         onClick={() => setEditorJob(row)}
-        className="shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition"
+        className="shrink-0 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60 transition"
       >
         View job
       </button>
 
       <div className="relative shrink-0" ref={optionRef}>
-        <HiOutlineDotsHorizontal
-          className="hover:cursor-pointer text-gray-500"
+        <button
+          type="button"
+          aria-label={`More actions for ${info.company}`}
+          aria-haspopup="menu"
+          aria-expanded={settingOpen}
           onClick={() => { setSettingOpen((prev => !prev)) }}
-        />
+          className="grid h-7 w-7 place-items-center rounded-md text-gray-500 dark:text-gray-400 transition hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer"
+        >
+          <HiOutlineDotsHorizontal />
+        </button>
         {settingOpen ?
           (
-            <ul className="absolute right-0 top-full z-10 w-max rounded-lg bg-white px-2 py-1 border border-gray-200">
+            <ul role="menu" className="absolute right-0 top-full z-10 mt-1 w-max rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-1 shadow-lg">
               {settingOptions.map((opt, idx) => (
-                <li
-                  key={idx}
-                  onClick={opt.event}
-                  className={`m-1 flex items-center gap-1.5 text-xs transition-all duration-200 hover:cursor-pointer hover:font-semibold ${opt.textColor}`}
-                >
-                  <opt.icon className="text-sm" />
-                  {opt.label}
+                <li key={idx}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={opt.event}
+                    className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-gray-600 dark:text-gray-400 transition hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer ${opt.textColor}`}
+                  >
+                    <opt.icon className="text-sm" />
+                    {opt.label}
+                  </button>
                 </li>
               ))}
             </ul>

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Dark mode switch. By default Tailwind's `dark:` classes follow the OS
+   setting. This line says instead: "dark: applies when <html> has the
+   class `dark`" — so our ThemeToggle button can turn it on and off. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Brand palette — deep blue (#1F5FD1 = brand-500), toned down from
    Facebook blue (#1877F2) so it sits better on the warm beige background.
    Defining it in @theme makes `bg-brand-500`, `text-brand-600`, etc.
@@ -39,11 +44,11 @@
 @keyframes slide-up {
   from {
     opacity: 0;
-    trnasform: trnaslateY(12px)
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
-    trnasform: translateY(0);
+    transform: translateY(0);
   }
 }
 
@@ -53,9 +58,18 @@
   --foreground: #171717;
 }
 
+/* Dark theme: same variable names, different values. Anything that reads
+   var(--background) / var(--foreground) flips automatically.
+   color-scheme tells the browser to draw native bits (scrollbars, date
+   pickers, <select> menus) in their dark style too. */
+.dark {
+  --background: #0d1117;
+  --foreground: #e5e7eb;
+  color-scheme: dark;
+}
 
 body {
   background: var(--background);
-  color: #171717;
+  color: var(--foreground);
   font-family: var(--font-dm-sans), sans-serif;
 }

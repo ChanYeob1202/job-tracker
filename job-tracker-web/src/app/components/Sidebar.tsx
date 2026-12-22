@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import ThemeToggle from "./ui/ThemeToggle";
 import {
   LuLayoutDashboard,
   LuSettings,
@@ -62,11 +63,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 shrink-0 flex-col border-r border-gray-100 bg-white px-4 py-5 transition-transform duration-200 ease-out md:sticky md:top-0 md:z-auto md:w-50 md:translate-x-0 md:bg-white/80 md:backdrop-blur-md ${
+      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 shrink-0 flex-col border-r border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 py-5 transition-transform duration-200 ease-out md:sticky md:top-0 md:z-auto md:w-50 md:translate-x-0 md:bg-white/80 dark:md:bg-gray-900/80 md:backdrop-blur-md ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
-      {/* Logo */}
+      {/* Logo + theme toggle */}
+      <div className="flex items-center justify-between">
       <button
         type="button"
         onClick={() => {
@@ -78,10 +80,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">
           L
         </span>
-        <span className="text-lg font-bold tracking-tight text-gray-900">
+        <span className="text-lg font-bold tracking-tight text-gray-900 dark:text-gray-100">
           Landr
         </span>
       </button>
+      <ThemeToggle />
+      </div>
 
       {/* Nav */}
       <nav className="mt-8 flex flex-col gap-1">
@@ -97,7 +101,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               <span
                 key={label}
                 title="Coming soon"
-                className={`${base} cursor-not-allowed text-gray-300`}
+                className={`${base} cursor-not-allowed text-gray-300 dark:text-gray-600`}
               >
                 <Icon className="text-lg" />
                 {label}
@@ -112,8 +116,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={`${base} ${
                 active
-                  ? "bg-brand-50 text-brand-700"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                  ? "bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300"
+                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100"
               }`}
             >
               <Icon className="text-lg" />
@@ -125,30 +129,30 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       {/* User menu, pinned to the bottom. Sign out lives in a popover that
           opens on click; `relative` anchors the absolutely-positioned menu. */}
-      <div ref={profileRef} className="relative mt-auto border-t border-gray-100 pt-4">
+      <div ref={profileRef} className="relative mt-auto border-t border-gray-100 dark:border-gray-800 pt-4">
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition hover:bg-gray-100 hover:cursor-pointer"
+          className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer"
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-semibold text-white">
             {user?.userName?.charAt(0).toUpperCase() ?? "?"}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-gray-900">
+            <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">
               {user?.userName}
             </p>
-            <p className="truncate text-xs text-gray-400">{user?.email}</p>
+            <p className="truncate text-xs text-gray-400 dark:text-gray-500">{user?.email}</p>
           </div>
-          <LuChevronsUpDown className="shrink-0 text-gray-400" />
+          <LuChevronsUpDown className="shrink-0 text-gray-400 dark:text-gray-500" />
         </button>
 
         {menuOpen && (
           <div
             role="menu"
-            className="absolute bottom-full left-0 mb-2 w-full rounded-lg border border-gray-100 bg-white p-1 shadow-lg"
+            className="absolute bottom-full left-0 mb-2 w-full rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-1 shadow-lg"
           >
             <button
               type="button"
@@ -157,7 +161,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 logOut();
                 router.push("/");
               }}
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 hover:cursor-pointer"
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 transition hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 hover:cursor-pointer"
             >
               <LuLogOut className="text-lg" />
               Sign out

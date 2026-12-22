@@ -50,7 +50,7 @@ function JobEditPanel({ editorJob, setEditorJob, onSuccess }: JobEditPanelProps)
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="w-full md:w-[70%] fixed right-0 p-4 top-0 z-50 h-screen shadow-xl border border-gray-400 bg-white focus:outline-none"
+        className="w-full md:w-[70%] fixed right-0 p-4 top-0 z-50 h-screen shadow-xl border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-y-auto focus:outline-none"
         onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
           if (event.key === "Escape") {
             setEditorJob(null);
@@ -59,7 +59,7 @@ function JobEditPanel({ editorJob, setEditorJob, onSuccess }: JobEditPanelProps)
         tabIndex={-1}
         autoFocus
       >
-        <div className="flex flex-flow items-center gap-2">
+        <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
           <button
             onClick={
               (e) => {
@@ -67,13 +67,17 @@ function JobEditPanel({ editorJob, setEditorJob, onSuccess }: JobEditPanelProps)
                 setEditorJob(null)
               }
             }
-            className="hover:cursor-pointer text-xl"
+            aria-label="Close panel"
+            title="Close"
+            className="grid h-8 w-8 place-items-center rounded-md text-xl transition hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer"
           >
             <MdOutlineKeyboardDoubleArrowRight />
           </button>
           <Link
             href={initialJob ? `/jobs/${initialJob.id}/edit` : "/jobs/new"}
-            className="hover:cursor-pointer text-xl">
+            aria-label="Open as full page"
+            title="Open as full page"
+            className="grid h-8 w-8 place-items-center rounded-md text-xl transition hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer">
             <AiOutlineArrowsAlt />
           </Link>
 
