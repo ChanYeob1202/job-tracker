@@ -3,7 +3,7 @@ import { pool } from "../db/pool.js";
 import { requireAuth } from "../middleware/auth.js";
 export const jobRouter: Router = Router();
 
-const ALLOWED_FIELDS = [ "company", "status", "source", "applied_at", "website", "salary", "location", "notes"]
+const ALLOWED_FIELDS = [ "company","role", "status", "source", "applied_at", "website", "salary", "location", "notes"]
 
 jobRouter.get("/", requireAuth, async (req, res) => {
   const userId = req?.user?.sub;
@@ -44,11 +44,9 @@ jobRouter.get("/:id", requireAuth, async (req, res) => {
   return res.status(200).json(row);
 });
 
-// create a row
 jobRouter.post("/", requireAuth, async (req, res) => {
   const userId = req?.user?.sub;
   const uploads = req.body;
-  // TODO: check if status needed to be handled here ( default value = "applied") but what if front end sends other status
   const {
     company,
     role,
@@ -64,7 +62,6 @@ jobRouter.post("/", requireAuth, async (req, res) => {
   if (!uploads?.company?.trim() || !uploads?.role?.trim()) {
     return res.status(400).json({ error: "Company are required" });
   }
-  // null = role, notes, salary, website, location
 
   try {
     const query = `
